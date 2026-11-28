@@ -1,0 +1,16 @@
+{
+  "features": [
+    {"attributes": {"code": "2026-838", "fechaevento": 1795887944000, "lat": -7.28, "lon": -81.01, "prof": 24, "ref": "128 km al O de Pimentel, Chiclayo - Lambayeque", "int_": "III Pimentel", "magnitud": 4.5, "profundidad": "Superficial", "departamento": "OCEANO", "reporte": 838}},
+    {"attributes": {"code": "2026-900", "fechaevento": null, "lat": null, "lon": null, "prof": null, "ref": null, "int_": null, "magnitud": 8.0, "profundidad": null, "departamento": null, "reporte": null}},
+    {"attributes": {"code": "2026-901", "fechaevento": null, "lat": -12.1, "lon": -77.0, "prof": 30, "ref": "Lima", "int_": "", "magnitud": 7.0, "profundidad": "Superficial", "departamento": "LIMA", "reporte": 901}},
+    {"attributes": {"code": "2026-902", "fechaevento": 1795800000000, "lat": null, "lon": -77.0, "prof": 30, "ref": "Lima", "int_": "", "magnitud": 4.0, "profundidad": "Superficial", "departamento": "LIMA", "reporte": 902}},
+    {"attributes": {"code": "2026-903", "fechaevento": 1795800000000, "lat": -12.1, "lon": null, "prof": 30, "ref": "Lima", "int_": "", "magnitud": 4.0, "profundidad": "Superficial", "departamento": "LIMA", "reporte": 903}},
+    {"attributes": {"code": null, "fechaevento": 1795800000000, "lat": -12.1, "lon": -77.0, "prof": 30, "ref": "Lima", "int_": "", "magnitud": 4.0, "profundidad": "Superficial", "departamento": "LIMA", "reporte": null}},
+    {"attributes": {"code": "  ", "fechaevento": 1795800000000, "lat": -12.1, "lon": -77.0, "prof": 30, "ref": "Lima", "int_": "", "magnitud": 4.0, "profundidad": "Superficial", "departamento": "LIMA", "reporte": null}},
+    {"attributes": {"code": "2026-904", "fechaevento": 1795800000000, "lat": -12.1, "lon": -77.0, "prof": 30, "ref": "Lima", "int_": "", "magnitud": null, "profundidad": "Superficial", "departamento": "LIMA", "reporte": 904}},
+    {"attributes": {"code": "2026-905", "fechaevento": 1795800000000, "lat": -120.5, "lon": -77.0, "prof": 30, "ref": "Lima", "int_": "", "magnitud": 4.0, "profundidad": "Superficial", "departamento": "LIMA", "reporte": 905}},
+    {"attributes": {"code": "2026-832", "fechaevento": 1795597652000, "lat": -15.38, "lon": -76.0, "prof": 42, "ref": "90 km al O de San Juan de Marcona, Nasca - Ica", "int_": "", "magnitud": 4.2, "profundidad": "Superficial", "departamento": "OCEANO", "reporte": 832}},
+    {"attributes": null}
+  ],
+  "exceededTransferLimit": true
+}

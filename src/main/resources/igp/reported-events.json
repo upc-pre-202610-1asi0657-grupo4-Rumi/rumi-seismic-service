@@ -1,0 +1,382 @@
+{
+  "displayFieldName": "fecha",
+  "fieldAliases": {
+    "code": "code",
+    "fechaevento": "fechaevento",
+    "lat": "lat",
+    "lon": "lon",
+    "prof": "prof",
+    "ref": "ref",
+    "int_": "intensidad",
+    "magnitud": "magnitud",
+    "profundidad": "profundidad",
+    "departamento": "departamento",
+    "reporte": "reporte"
+  },
+  "fields": [
+    {
+      "name": "code",
+      "type": "esriFieldTypeString",
+      "alias": "code",
+      "length": 9
+    },
+    {
+      "name": "fechaevento",
+      "type": "esriFieldTypeDate",
+      "alias": "fechaevento",
+      "length": 8
+    },
+    {
+      "name": "lat",
+      "type": "esriFieldTypeDouble",
+      "alias": "lat"
+    },
+    {
+      "name": "lon",
+      "type": "esriFieldTypeDouble",
+      "alias": "lon"
+    },
+    {
+      "name": "prof",
+      "type": "esriFieldTypeInteger",
+      "alias": "prof"
+    },
+    {
+      "name": "ref",
+      "type": "esriFieldTypeString",
+      "alias": "ref",
+      "length": 8000
+    },
+    {
+      "name": "int_",
+      "type": "esriFieldTypeString",
+      "alias": "intensidad",
+      "length": 8000
+    },
+    {
+      "name": "magnitud",
+      "type": "esriFieldTypeDouble",
+      "alias": "magnitud"
+    },
+    {
+      "name": "profundidad",
+      "type": "esriFieldTypeString",
+      "alias": "profundidad",
+      "length": 8000
+    },
+    {
+      "name": "departamento",
+      "type": "esriFieldTypeString",
+      "alias": "departamento",
+      "length": 8000
+    },
+    {
+      "name": "reporte",
+      "type": "esriFieldTypeSmallInteger",
+      "alias": "reporte"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "code": "2026-838",
+        "fechaevento": 1795887944000,
+        "lat": -7.28,
+        "lon": -81.01,
+        "prof": 24,
+        "ref": "128 km al O de Pimentel, Chiclayo - Lambayeque",
+        "int_": "III Pimentel",
+        "magnitud": 4.5,
+        "profundidad": "Superficial",
+        "departamento": "OCEANO",
+        "reporte": 838
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-837",
+        "fechaevento": 1795871485000,
+        "lat": -14.41,
+        "lon": -76.22,
+        "prof": 37,
+        "ref": "65 km al SO de Ica, Ica - Ica",
+        "int_": "II-III Ica",
+        "magnitud": 3.9,
+        "profundidad": "Superficial",
+        "departamento": "OCEANO",
+        "reporte": 837
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-836",
+        "fechaevento": 1795834534000,
+        "lat": -18.95,
+        "lon": -70.52,
+        "prof": 68,
+        "ref": "108 km al S de Tacna, Tacna - Tacna",
+        "int_": "II-III Tacna",
+        "magnitud": 4.4,
+        "profundidad": "Intermedio",
+        "departamento": "OCEANO",
+        "reporte": 836
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-835",
+        "fechaevento": 1795662981000,
+        "lat": -12.23,
+        "lon": -75.35,
+        "prof": 10,
+        "ref": "20 km al S de Chupaca, Chupaca - Junín",
+        "int_": "II-III Chupaca",
+        "magnitud": 3.4,
+        "profundidad": "Superficial",
+        "departamento": "JUNÍN",
+        "reporte": 835
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-834",
+        "fechaevento": 1795656572000,
+        "lat": -16.73,
+        "lon": -71.12,
+        "prof": 10,
+        "ref": "7 km al NE de La Capilla, General Sánchez Cerro - Moquegua",
+        "int_": "II-III La Capilla",
+        "magnitud": 3.4,
+        "profundidad": "Superficial",
+        "departamento": "MOQUEGUA",
+        "reporte": 834
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-833",
+        "fechaevento": 1795616564000,
+        "lat": -9.6,
+        "lon": -74.91,
+        "prof": 134,
+        "ref": "26 km al S de Puerto Inca, Puerto Inca - Huánuco",
+        "int_": "II-III Puerto Inca",
+        "magnitud": 4.3,
+        "profundidad": "Intermedio",
+        "departamento": "HUÁNUCO",
+        "reporte": 833
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-832",
+        "fechaevento": 1795597652000,
+        "lat": -15.38,
+        "lon": -76.0,
+        "prof": 42,
+        "ref": "90 km al O de San Juan de Marcona, Nasca - Ica",
+        "int_": "",
+        "magnitud": 4.2,
+        "profundidad": "Superficial",
+        "departamento": "OCEANO",
+        "reporte": 832
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-831",
+        "fechaevento": 1795564344000,
+        "lat": -9.59,
+        "lon": -75.89,
+        "prof": 13,
+        "ref": "36 km al N de Panao, Pachitea - Huánuco",
+        "int_": "III Panao",
+        "magnitud": 4.0,
+        "profundidad": "Superficial",
+        "departamento": "HUÁNUCO",
+        "reporte": 831
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-830",
+        "fechaevento": 1795559789000,
+        "lat": -15.3,
+        "lon": -75.89,
+        "prof": 17,
+        "ref": "78 km al O de San Juan de Marcona, Nasca - Ica",
+        "int_": "II San Juan de Marcona",
+        "magnitud": 4.7,
+        "profundidad": "Superficial",
+        "departamento": "OCEANO",
+        "reporte": 830
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-829",
+        "fechaevento": 1795525137000,
+        "lat": -12.65,
+        "lon": -76.75,
+        "prof": 58,
+        "ref": "13 km al O de Mala, Cañete - Lima",
+        "int_": "II-III Mala",
+        "magnitud": 3.3,
+        "profundidad": "Superficial",
+        "departamento": "OCEANO",
+        "reporte": 829
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-828",
+        "fechaevento": 1795496703000,
+        "lat": -16.54,
+        "lon": -72.87,
+        "prof": 40,
+        "ref": "20 km al NO de Camaná, Camaná - Arequipa",
+        "int_": "II Camaná",
+        "magnitud": 3.3,
+        "profundidad": "Superficial",
+        "departamento": "AREQUIPA",
+        "reporte": 828
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-827",
+        "fechaevento": 1795483882000,
+        "lat": -8.29,
+        "lon": -77.83,
+        "prof": 11,
+        "ref": "13 km al SE de Pampas, Pallasca - Áncash",
+        "int_": "II Pampas",
+        "magnitud": 3.4,
+        "profundidad": "Superficial",
+        "departamento": "ÁNCASH",
+        "reporte": 827
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-826",
+        "fechaevento": 1795453642000,
+        "lat": -17.05,
+        "lon": -71.16,
+        "prof": 40,
+        "ref": "29 km al NO de Moquegua, Mariscal Nieto - Moquegua",
+        "int_": "II-III Moquegua",
+        "magnitud": 3.7,
+        "profundidad": "Superficial",
+        "departamento": "MOQUEGUA",
+        "reporte": 826
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-825",
+        "fechaevento": 1795383327000,
+        "lat": -10.96,
+        "lon": -76.17,
+        "prof": 145,
+        "ref": "30 km al NO de Junín, Junín - Junín",
+        "int_": "IV Junín",
+        "magnitud": 5.0,
+        "profundidad": "Intermedio",
+        "departamento": "JUNÍN",
+        "reporte": 825
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-824",
+        "fechaevento": 1795326717000,
+        "lat": -10.85,
+        "lon": -76.1,
+        "prof": 132,
+        "ref": "25 km al SE de Cerro de Pasco, Pasco - Pasco",
+        "int_": "IV Cerro de Pasco",
+        "magnitud": 5.1,
+        "profundidad": "Intermedio",
+        "departamento": "PASCO",
+        "reporte": 824
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-823",
+        "fechaevento": 1795324195000,
+        "lat": -7.91,
+        "lon": -74.64,
+        "prof": 156,
+        "ref": "54 km al N de Pucallpa, Coronel Portillo - Ucayali",
+        "int_": "II Pucallpa",
+        "magnitud": 4.6,
+        "profundidad": "Intermedio",
+        "departamento": "UCAYALI",
+        "reporte": 823
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-822",
+        "fechaevento": 1795313921000,
+        "lat": -7.47,
+        "lon": -79.97,
+        "prof": 42,
+        "ref": "52 km al O de San Pedro de Lloc, Pacasmayo - La Libertad",
+        "int_": "II San Pedro de Lloc",
+        "magnitud": 3.5,
+        "profundidad": "Superficial",
+        "departamento": "OCEANO",
+        "reporte": 822
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-821",
+        "fechaevento": 1795278010000,
+        "lat": -16.1,
+        "lon": -72.29,
+        "prof": 14,
+        "ref": "22 km al E de Aplao, Castilla - Arequipa",
+        "int_": "II-III Aplao",
+        "magnitud": 3.6,
+        "profundidad": "Superficial",
+        "departamento": "AREQUIPA",
+        "reporte": 821
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-820",
+        "fechaevento": 1795267316000,
+        "lat": -12.15,
+        "lon": -75.37,
+        "prof": 9,
+        "ref": "13 km al SO de Chupaca, Chupaca - Junín",
+        "int_": "II-III Chupaca",
+        "magnitud": 3.5,
+        "profundidad": "Superficial",
+        "departamento": "JUNÍN",
+        "reporte": 820
+      }
+    },
+    {
+      "attributes": {
+        "code": "2026-819",
+        "fechaevento": 1795237923000,
+        "lat": -10.96,
+        "lon": -76.18,
+        "prof": 127,
+        "ref": "30 km al NO de Junín, Junín - Junín",
+        "int_": "III Junín",
+        "magnitud": 5.0,
+        "profundidad": "Intermedio",
+        "departamento": "JUNÍN",
+        "reporte": 819
+      }
+    }
+  ],
+  "exceededTransferLimit": true
+}
