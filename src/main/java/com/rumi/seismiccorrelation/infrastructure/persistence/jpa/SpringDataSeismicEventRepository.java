@@ -18,4 +18,6 @@ public interface SpringDataSeismicEventRepository
     );
 
     Optional<SeismicEventEntity> findFirstByOrderByOccurredAtDesc();
+
+    Optional<SeismicEventEntity> findByIgpCode(String igpCode);
 }

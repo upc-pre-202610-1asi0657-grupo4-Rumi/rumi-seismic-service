@@ -1,6 +1,7 @@
 package com.rumi.seismiccorrelation.infrastructure.web;
 
 import com.rumi.seismiccorrelation.application.SeismicEventApplicationService;
+import com.rumi.seismiccorrelation.infrastructure.web.dto.RecentSeismicEventsResponse;
 import com.rumi.seismiccorrelation.infrastructure.web.dto.SeismicEventResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -32,30 +33,69 @@ public class SeismicEventsController {
         this.applicationService = applicationService;
     }
 
-    @GetMapping("/latest")
+    @GetMapping("/recent")
     @Operation(
-            summary = "Get the latest seismic event reported by the IGP",
-            description = "US13. Asks the IGP feed for its latest event through a circuit breaker and stores "
-                    + "it if it is new (same occurrence time, magnitude and epicenter means the same event). "
-                    + "If the IGP fails, times out or its circuit is open, the latest stored event is "
-                    + "returned instead; 503 only when there is no stored event either."
+            summary = "List the latest earthquakes reported by the IGP, for the dashboards",
+            description = "US13. Reads the database only: the service reads the IGP every 60 s and stores its "
+                    + "reports, so this answer does not depend on the IGP being up (QA-05). lastSyncAt is the "
+                    + "last successful read of the IGP and stale is true when it was never read or not read "
+                    + "for a while. For administrators and residents."
     )
     @ApiResponse(
             responseCode = "200",
-            description = "Latest event, from the IGP or, if it is unavailable, the latest stored one",
+            description = "Stored events newest first, with the state of the synchronization",
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = RecentSeismicEventsResponse.class),
+                    examples = @ExampleObject(
+                            name = "recentEvents",
+                            summary = "Two recent earthquakes",
+                            value = OpenApiExamples.RECENT_SEISMIC_EVENTS
+                    )
+            )
+    )
+    @ApiResponse(
+            responseCode = "400",
+            description = "limit is not between 1 and 50",
+            content = @Content(
+                    mediaType = OpenApiExamples.PROBLEM_JSON,
+                    schema = @Schema(implementation = ProblemDetail.class),
+                    examples = @ExampleObject(
+                            name = "limitOutOfRange",
+                            summary = "limit out of range",
+                            value = OpenApiExamples.ERROR_LIMIT_OUT_OF_RANGE
+                    )
+            )
+    )
+    public RecentSeismicEventsResponse recentEvents(
+            @Parameter(description = "How many events to return, from 1 to 50", example = "20")
+            @RequestParam(defaultValue = "20") int limit
+    ) {
+        return RecentSeismicEventsResponse.fromApplication(applicationService.recentEvents(limit));
+    }
+
+    @GetMapping("/latest")
+    @Operation(
+            summary = "Get the latest stored seismic event reported by the IGP",
+            description = "US13. Returns the stored event that occurred last. It reads the database only and "
+                    + "does not call the IGP; 503 only while nothing has been stored yet."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Latest stored event",
             content = @Content(
                     mediaType = MediaType.APPLICATION_JSON_VALUE,
                     schema = @Schema(implementation = SeismicEventResponse.class),
                     examples = @ExampleObject(
                             name = "latestEvent",
-                            summary = "Earthquake off Callao",
+                            summary = "Earthquake south of Tacna",
                             value = OpenApiExamples.SEISMIC_EVENT
                     )
             )
     )
     @ApiResponse(
             responseCode = "503",
-            description = "The IGP is unavailable and there is no stored event to fall back to",
+            description = "No event has been stored yet (the IGP has not been read successfully)",
             headers = @Header(name = "Retry-After", description = "Seconds to wait before retrying",
                     schema = @Schema(type = "integer", example = "60")),
             content = @Content(
@@ -63,7 +103,7 @@ public class SeismicEventsController {
                     schema = @Schema(implementation = ProblemDetail.class),
                     examples = @ExampleObject(
                             name = "igpUnavailable",
-                            summary = "IGP down and no stored event",
+                            summary = "Nothing stored yet",
                             value = OpenApiExamples.ERROR_IGP_UNAVAILABLE
                     )
             )

@@ -1,9 +1,9 @@
 package com.rumi.seismiccorrelation.application;
 
-/** The IGP feed failed (or its circuit is open) and there is no stored event to fall back to. */
+/** No seismic event is stored yet: the IGP has not been read successfully since the database was created. */
 public class SeismicFeedUnavailableException extends RuntimeException {
 
     public SeismicFeedUnavailableException() {
-        super("The IGP feed is unavailable and no seismic event is stored yet");
+        super("No seismic event reported by the IGP is stored yet");
     }
 }

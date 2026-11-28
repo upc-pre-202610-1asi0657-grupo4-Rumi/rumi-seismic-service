@@ -1,5 +1,6 @@
 package com.rumi.seismiccorrelation.infrastructure.persistence.jpa;
 
+import com.rumi.seismiccorrelation.domain.model.IgpReport;
 import com.rumi.seismiccorrelation.domain.model.SeismicEvent;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +40,63 @@ class JpaSeismicEventRepositoryTest {
         assertThat(found.getLongitude()).isEqualTo(-77.12);
         assertThat(found.getEpicenterDescription()).isEqualTo("Callao, 35 km SW");
         assertThat(found.getSource()).isEqualTo("IGP");
-        assertThat(found.getDepth()).isNaN();
+        assertThat(found.getDepth()).isEqualTo(40.0);
+        assertThat(found.getIgpReport()).isEmpty();
+    }
+
+    @Test
+    void storesTheIgpReportAndFindsTheEventByItsCode() {
+        SeismicEvent stored = repository.save(tacna(4.4));
+        entityManager.flush();
+        entityManager.clear();
+
+        SeismicEvent found = repository.findByIgpCode("2026-836").orElseThrow();
+        assertThat(found.getId()).isEqualTo(stored.getId());
+        assertThat(found.getMagnitudeScale()).isEqualTo("M");
+        assertThat(found.getDepth()).isEqualTo(68.0);
+        assertThat(found.getIgpReport()).contains(
+                new IgpReport("2026-836", 836, "Intermedio", "II-III Tacna", "OCEANO"));
+        assertThat(repository.findByIgpCode("2026-999")).isEmpty();
+    }
+
+    @Test
+    void theSchemaRejectsADuplicatedIgpCode() {
+        repository.save(tacna(4.4));
+        entityManager.flush();
+
+        assertThatThrownBy(() -> {
+            repository.save(tacna(4.5));
+            entityManager.flush();
+        }).isInstanceOfAny(DataIntegrityViolationException.class, jakarta.persistence.PersistenceException.class);
+    }
+
+    @Test
+    void savingAStoredIdUpdatesTheEvent() {
+        SeismicEvent stored = repository.save(tacna(4.4));
+        entityManager.flush();
+        entityManager.clear();
+
+        repository.save(stored.revisedWith(tacna(4.6)));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(repository.findByIgpCode("2026-836")).hasValueSatisfying(found -> {
+            assertThat(found.getId()).isEqualTo(stored.getId());
+            assertThat(found.getMagnitude()).isEqualTo(4.6);
+        });
+        assertThat(repository.findRecent(10)).hasSize(1);
+    }
+
+    @Test
+    void findsTheRecentEventsNewestFirstUpToTheLimit() {
+        repository.save(new SeismicEvent("IGP-1", 4.1, Instant.parse("2026-10-01T08:00:00Z"), -13.0, -76.0, 20.0));
+        repository.save(new SeismicEvent("IGP-2", 5.8, Instant.parse("2026-10-06T15:29:41Z"), -12.05, -77.12, 38.0));
+        repository.save(new SeismicEvent("IGP-3", 3.9, Instant.parse("2026-10-03T22:10:00Z"), -14.0, -75.0, 60.0));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(repository.findRecent(2)).extracting(event -> event.getOccurredAt().toString())
+                .containsExactly("2026-10-06T15:29:41Z", "2026-10-03T22:10:00Z");
     }
 
     @Test
@@ -115,6 +172,12 @@ class JpaSeismicEventRepositoryTest {
                 .stream()
                 .map(event -> event.getOccurredAt().toString())
                 .toList();
+    }
+
+    private static SeismicEvent tacna(double magnitude) {
+        return new SeismicEvent("2026-836", magnitude, "M", Instant.parse("2026-11-28T02:55:34Z"), -18.95, -70.52,
+                68.0, "108 km al S de Tacna, Tacna - Tacna",
+                new IgpReport("2026-836", 836, "Intermedio", "II-III Tacna", "OCEANO"));
     }
 
     private static SeismicEvent igpEvent(String code, double magnitude) {
