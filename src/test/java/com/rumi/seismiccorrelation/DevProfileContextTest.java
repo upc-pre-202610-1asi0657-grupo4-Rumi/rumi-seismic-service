@@ -1,5 +1,6 @@
 package com.rumi.seismiccorrelation;
 
+import com.rumi.seismiccorrelation.application.ReportedEventsSyncService;
 import com.rumi.seismiccorrelation.domain.model.AffectedZoneReport;
 import com.rumi.seismiccorrelation.domain.model.CorrelatedSeismicEvent;
 import com.rumi.seismiccorrelation.domain.model.RiskLevel;
@@ -7,8 +8,8 @@ import com.rumi.seismiccorrelation.domain.model.SeismicEvent;
 import com.rumi.seismiccorrelation.domain.repository.CorrelatedSeismicEventRepository;
 import com.rumi.seismiccorrelation.domain.repository.SeismicEventRepository;
 import com.rumi.seismiccorrelation.infrastructure.devdata.DevDataSeeder;
-import com.rumi.seismiccorrelation.infrastructure.external.igp.IgpFeedOperation;
-import com.rumi.seismiccorrelation.infrastructure.external.igp.IgpSeismicEventMapper;
+import com.rumi.seismiccorrelation.infrastructure.external.igp.ArcGisQueryOperation;
+import com.rumi.seismiccorrelation.infrastructure.external.igp.FixtureArcGisQueryOperation;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,7 +34,10 @@ class DevProfileContextTest {
     private CorrelatedSeismicEventRepository correlatedEventRepository;
 
     @Autowired
-    private IgpFeedOperation igpFeedOperation;
+    private ArcGisQueryOperation igpQuery;
+
+    @Autowired
+    private ReportedEventsSyncService syncService;
 
     @Test
     void runsOnAnInMemoryDatabase() throws Exception {
@@ -59,10 +63,12 @@ class DevProfileContextTest {
     }
 
     @Test
-    void theStubFeedReportsTheSampleEvent() {
-        SeismicEvent fromFeed = new IgpSeismicEventMapper().toDomain(igpFeedOperation.fetchLatest());
-        SeismicEvent seeded = seismicEventRepository.findById(DevDataSeeder.SEISMIC_EVENT_ID).orElseThrow();
+    void theFakeIgpIsTheDefaultAndItsReportsAreStoredBesideTheSampleEvent() {
+        assertThat(igpQuery).isInstanceOf(FixtureArcGisQueryOperation.class);
 
-        assertThat(fromFeed.isSameOccurrenceAs(seeded)).isTrue();
+        syncService.sync();
+
+        assertThat(seismicEventRepository.findByIgpCode("2026-838")).isPresent();
+        assertThat(seismicEventRepository.findById(DevDataSeeder.SEISMIC_EVENT_ID)).isPresent();
     }
 }

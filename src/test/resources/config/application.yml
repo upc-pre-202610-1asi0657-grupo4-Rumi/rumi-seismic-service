@@ -1,0 +1,5 @@
+# Loaded after src/main/resources/application.yml in every test: the tests run the IGP sync themselves.
+rumi:
+  igp:
+    polling:
+      enabled: false

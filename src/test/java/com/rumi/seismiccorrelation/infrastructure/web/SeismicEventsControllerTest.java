@@ -56,7 +56,7 @@ class SeismicEventsControllerTest {
                 .andExpect(jsonPath("$.title").value("Service Unavailable"))
                 .andExpect(jsonPath("$.status").value(503))
                 .andExpect(jsonPath("$.detail")
-                        .value("The IGP feed is unavailable and no seismic event is stored yet"));
+                        .value("No seismic event reported by the IGP is stored yet"));
     }
 
     @Test
