@@ -24,6 +24,12 @@ import java.util.UUID;
 @Component
 public class InMemoryRecentReadingStore implements RecentReadingStore {
 
+    /**
+     * Retention (30 min) x peak rate (40 readings/s) = 72 000, plus margin: a late IGP report still finds every
+     * reading of its window. About 12 MB per building at the peak rate (see application.yml).
+     */
+    public static final int DEFAULT_MAX_READINGS_PER_BUILDING = 80_000;
+
     private final Clock clock;
     private final Duration retention;
     private final int maxPerBuilding;
@@ -32,7 +38,8 @@ public class InMemoryRecentReadingStore implements RecentReadingStore {
     public InMemoryRecentReadingStore(
             Clock clock,
             @Value("${rumi.correlation.retention:30m}") Duration retention,
-            @Value("${rumi.correlation.max-readings-per-building:10000}") int maxPerBuilding
+            @Value("${rumi.correlation.max-readings-per-building:" + DEFAULT_MAX_READINGS_PER_BUILDING + "}")
+            int maxPerBuilding
     ) {
         this.clock = clock;
         this.retention = retention;
@@ -69,10 +76,18 @@ public class InMemoryRecentReadingStore implements RecentReadingStore {
         return buildings;
     }
 
+    /**
+     * Readings are kept in arrival order, so the expired ones are at the head: removing them from there is
+     * O(1) per reading instead of scanning up to 80 000 readings on every add. A reading that arrives out of
+     * order stays until it reaches the head; findBetween filters by time anyway, and maxPerBuilding bounds memory.
+     */
     private void evictExpired() {
         Instant oldestKept = clock.instant().minus(retention);
-        readingsByBuilding.values().forEach(readings ->
-                readings.removeIf(reading -> reading.recordedAt().isBefore(oldestKept)));
+        readingsByBuilding.values().forEach(readings -> {
+            while (!readings.isEmpty() && readings.peekFirst().recordedAt().isBefore(oldestKept)) {
+                readings.removeFirst();
+            }
+        });
         readingsByBuilding.values().removeIf(Deque::isEmpty);
     }
 
