@@ -1,5 +1,6 @@
 package com.rumi.seismiccorrelation.integration;
 
+import com.rumi.seismiccorrelation.application.ReportedEventsSyncService;
 import com.rumi.seismiccorrelation.domain.model.AffectedZoneReport;
 import com.rumi.seismiccorrelation.domain.model.CorrelatedSeismicEvent;
 import com.rumi.seismiccorrelation.domain.model.EventStatus;
@@ -8,7 +9,9 @@ import com.rumi.seismiccorrelation.domain.model.RiskLevel;
 import com.rumi.seismiccorrelation.domain.model.SeismicEvent;
 import com.rumi.seismiccorrelation.domain.repository.CorrelatedSeismicEventRepository;
 import com.rumi.seismiccorrelation.domain.repository.SeismicEventRepository;
+import com.rumi.seismiccorrelation.domain.service.ReportedEventsSource;
 import com.rumi.seismiccorrelation.infrastructure.web.dto.AffectedZoneResponse;
+import com.rumi.seismiccorrelation.infrastructure.web.dto.RecentSeismicEventsResponse;
 import com.rumi.seismiccorrelation.infrastructure.web.dto.RiskIndexResponse;
 import com.rumi.seismiccorrelation.infrastructure.web.dto.SeismicEventResponse;
 import io.cucumber.java.Before;
@@ -75,6 +78,14 @@ public class SeismicIntegrationSteps {
     @Autowired
     private TestRestTemplate http;
 
+    @Autowired
+    private ReportedEventsSource reportedEventsSource;
+
+    @Autowired
+    private ReportedEventsSyncService syncService;
+
+    private ResponseEntity<RecentSeismicEventsResponse> recentResponse;
+
     private ResponseEntity<List<SeismicEventResponse>> eventListResponse;
     private ResponseEntity<RiskIndexResponse> riskIndexResponse;
     private ResponseEntity<List<AffectedZoneResponse>> affectedZonesResponse;
@@ -85,6 +96,37 @@ public class SeismicIntegrationSteps {
         jdbcTemplate.update("DELETE FROM risk_indexes");
         jdbcTemplate.update("DELETE FROM correlated_seismic_events");
         jdbcTemplate.update("DELETE FROM seismic_events");
+        jdbcTemplate.update("DELETE FROM feed_sync_status");
+    }
+
+    @Given("the IGP answers with its real list of reported earthquakes")
+    public void fakeIgp() {
+        assertThat(reportedEventsSource.fetchLatest()).hasSize(20);
+    }
+
+    @When("the IGP sync runs twice")
+    public void syncTwice() {
+        syncService.sync();
+        syncService.sync();
+    }
+
+    @Then("each reported earthquake is stored once")
+    public void verifyStoredOnce() {
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM seismic_events", Integer.class)).isEqualTo(20);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(DISTINCT igp_code) FROM seismic_events", Integer.class))
+                .isEqualTo(20);
+    }
+
+    @Then("the dashboards receive the latest earthquakes newest first with the last sync time")
+    public void verifyRecent() {
+        recentResponse = http.getForEntity("/api/v1/seismic-events/recent?limit=3", RecentSeismicEventsResponse.class);
+
+        assertThat(recentResponse.getStatusCode().value()).isEqualTo(200);
+        assertThat(recentResponse.getBody().feed()).isEqualTo("IGP-CENSIS");
+        assertThat(recentResponse.getBody().lastSyncAt()).isNotNull();
+        assertThat(recentResponse.getBody().stale()).isFalse();
+        assertThat(recentResponse.getBody().events()).extracting(SeismicEventResponse::igpCode)
+                .containsExactly("2026-838", "2026-837", "2026-836");
     }
 
     @Given("PostgreSQL contains seismic events inside and outside a date range")

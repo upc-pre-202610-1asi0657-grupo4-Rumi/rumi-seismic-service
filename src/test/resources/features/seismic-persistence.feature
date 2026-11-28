@@ -8,6 +8,12 @@ Feature: Seismic event and risk persistence
     When I request seismic events for that date range
     Then I receive only the stored events in the range newest first
 
+  Scenario: The IGP sync stores each reported earthquake once
+    Given the IGP answers with its real list of reported earthquakes
+    When the IGP sync runs twice
+    Then each reported earthquake is stored once
+    And the dashboards receive the latest earthquakes newest first with the last sync time
+
   Scenario: Retrieve the latest building risk index and affected zones
     Given PostgreSQL contains a risk index with affected zones for the building
     When I request the latest risk index for the building
