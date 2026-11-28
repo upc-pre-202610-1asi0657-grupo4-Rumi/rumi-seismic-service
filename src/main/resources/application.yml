@@ -30,7 +30,12 @@ rumi:
     window: 5m
     # How long received readings are kept in memory to be correlated.
     retention: 30m
-    max-readings-per-building: 10000
+    # Readings kept per building: retention (30 min) x peak rate (40 readings/s) = 72 000, plus margin, so an
+    # IGP report that arrives late still finds every reading of its 5-minute window (a window alone is 12 000).
+    # Memory: ~12 MB per building at the peak rate; ~120 MB with 10 buildings, ~600 MB with 50, ~2.4 GB with 200.
+    # In an earthquake every building reaches the peak at the same time. Beyond ~50 buildings, query the
+    # correlation window in TimescaleDB instead of keeping it in memory.
+    max-readings-per-building: 80000
     # Vibration that maps to a structural response of 1 (the maximum).
     vibration-reference: 1.0
   risk:

@@ -112,7 +112,14 @@ so `GET /api/v1/seismic-events/latest` returns it without storing a duplicate.
 
 ## Correlation and risk index
 
-1. Every `SensorReadingRecorded` is kept in memory for 30 minutes (`rumi.correlation.retention`).
+1. Every `SensorReadingRecorded` is kept in memory for 30 minutes (`rumi.correlation.retention`), up to
+   `rumi.correlation.max-readings-per-building` readings per building (80 000).
+   The limit is retention × peak rate: 30 min × 40 readings/s = 72 000, plus margin. A single window
+   (5 min × 40/s = 12 000) is not enough, because the IGP reports an event minutes after it happens and
+   its window must still be in memory then.
+   **Memory cost:** about 12 MB per building at the peak rate, so ~120 MB with 10 buildings, ~600 MB with
+   50 and ~2.4 GB with 200; in an earthquake every building reaches the peak at the same time. Beyond about
+   50 buildings, the correlation window should be queried in TimescaleDB instead (pending).
 2. A reading belongs to a seismic event when it was recorded between the event's `occurredAt` and
    `occurredAt + 5 min` (`rumi.correlation.window`). The correlation is attempted when a reading arrives
    and when a new IGP event is stored, and happens once per event and building.
