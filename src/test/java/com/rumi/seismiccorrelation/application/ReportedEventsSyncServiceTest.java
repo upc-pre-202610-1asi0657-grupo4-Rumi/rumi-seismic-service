@@ -1,5 +1,6 @@
 package com.rumi.seismiccorrelation.application;
 
+import com.rumi.seismiccorrelation.domain.event.SeismicEventReported;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rumi.seismiccorrelation.domain.model.FeedSyncStatus;
 import com.rumi.seismiccorrelation.domain.model.IgpReport;
@@ -18,6 +19,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -38,6 +40,7 @@ class ReportedEventsSyncServiceTest {
     private InMemoryFeedSyncStatusRepository statuses;
     private SeismicCorrelationApplicationService correlation;
     private Supplier<List<SeismicEvent>> answer;
+    private List<SeismicEventReported> announced;
     private ReportedEventsSyncService service;
 
     @BeforeEach
@@ -45,6 +48,7 @@ class ReportedEventsSyncServiceTest {
         events = new InMemorySeismicEventRepository();
         statuses = new InMemoryFeedSyncStatusRepository();
         correlation = mock(SeismicCorrelationApplicationService.class);
+        announced = new ArrayList<>();
         answer = ReportedEventsSyncServiceTest::realFixture;
         service = service(4.5);
     }
@@ -136,11 +140,53 @@ class ReportedEventsSyncServiceTest {
                 throw new DataIntegrityViolationException("uk_seismic_events_igp_code");
             }
         };
-        service = new ReportedEventsSyncService(source(), racing, statuses, correlation,
+        service = new ReportedEventsSyncService(source(), racing, statuses, correlation, announced::add,
                 Clock.fixed(NOW, ZoneOffset.UTC), 4.5, RETENTION);
 
         assertThat(service.sync().stored()).isZero();
         verify(correlation, never()).processOfficialEvent(any());
+    }
+
+    @Test
+    void everyNewEventIsAnnouncedOnceAndAnUnchangedOneIsNot() {
+        service.sync();
+        service.sync();
+
+        assertThat(announced).hasSize(20);
+        assertThat(announced).extracting(SeismicEventReported::igpCode).doesNotHaveDuplicates().contains("2026-838");
+        SeismicEventReported latest = announced.get(announced.size() - 1);
+        assertThat(latest.igpCode()).isEqualTo("2026-838");
+        assertThat(latest.magnitude()).isEqualTo(4.5);
+        assertThat(latest.reportedAt()).isEqualTo(NOW);
+        assertThat(announced).extracting(SeismicEventReported::eventId).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void aRevisedReportIsAnnouncedWithItsNewValues() {
+        answer = () -> List.of(reported("2026-900", 4.6, NOW.minusSeconds(120)));
+        service.sync();
+        answer = () -> List.of(reported("2026-900", 4.8, NOW.minusSeconds(120)));
+
+        service.sync();
+
+        assertThat(announced).extracting(SeismicEventReported::magnitude).containsExactly(4.6, 4.8);
+    }
+
+    @Test
+    void theLatestStoredEventIsAnnouncedAgainOnRequest() {
+        service.sync();
+        announced.clear();
+
+        service.announceLatest();
+
+        assertThat(announced).extracting(SeismicEventReported::igpCode).containsExactly("2026-838");
+    }
+
+    @Test
+    void nothingIsAnnouncedWhenNoEventIsStored() {
+        service.announceLatest();
+
+        assertThat(announced).isEmpty();
     }
 
     @Test
@@ -175,7 +221,7 @@ class ReportedEventsSyncServiceTest {
     }
 
     private ReportedEventsSyncService service(double minMagnitude) {
-        return new ReportedEventsSyncService(source(), events, statuses, correlation,
+        return new ReportedEventsSyncService(source(), events, statuses, correlation, announced::add,
                 Clock.fixed(NOW, ZoneOffset.UTC), minMagnitude, RETENTION);
     }
 

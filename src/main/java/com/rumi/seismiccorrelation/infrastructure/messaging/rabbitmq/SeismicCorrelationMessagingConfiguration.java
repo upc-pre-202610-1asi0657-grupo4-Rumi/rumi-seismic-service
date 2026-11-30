@@ -22,6 +22,8 @@ public class SeismicCorrelationMessagingConfiguration {
 
     public static final String CORRELATED_EVENT_EXCHANGE = "rumi.seismic-correlation.events";
     public static final String CORRELATED_EVENT_ROUTING_KEY = "seismic-correlation.event.correlated";
+    /** SeismicEventReported (T10b): each consumer declares and binds its own queue. */
+    public static final String REPORTED_EVENT_ROUTING_KEY = "seismic-correlation.event.reported";
 
     @Bean
     public TopicExchange seismicCorrelationSensorReadingExchange() {
