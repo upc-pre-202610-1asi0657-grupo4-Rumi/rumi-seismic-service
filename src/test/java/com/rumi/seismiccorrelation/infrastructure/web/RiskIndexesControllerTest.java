@@ -1,5 +1,9 @@
 package com.rumi.seismiccorrelation.infrastructure.web;
 
+import java.util.Optional;
+import static org.mockito.ArgumentMatchers.any;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.context.annotation.Import;
 import com.rumi.seismiccorrelation.application.ResourceNotFoundException;
 import com.rumi.seismiccorrelation.application.RiskIndexQueryService;
 import com.rumi.seismiccorrelation.domain.model.AffectedZoneReport;
@@ -26,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(RiskIndexesController.class)
+@Import(AdministratorOfTheTestBuilding.class)
 class RiskIndexesControllerTest {
 
     static final UUID BUILDING_ID = UUID.fromString(OpenApiExamples.BUILDING_ID);
@@ -46,6 +51,12 @@ class RiskIndexesControllerTest {
     @MockitoBean
     private RiskIndexQueryService queryService;
 
+    /** The risk indexes found by their id belong to the sample building, as the one of the token. */
+    @BeforeEach
+    void riskIndexesOfTheTestBuilding() {
+        when(queryService.findBuildingOfRiskIndex(any())).thenReturn(Optional.of(BUILDING_ID));
+    }
+
     @Test
     void returnsTheLatestRiskIndexOfTheBuilding() throws Exception {
         when(queryService.getLatestRiskIndex(BUILDING_ID)).thenReturn(CORRELATION);
@@ -61,7 +72,9 @@ class RiskIndexesControllerTest {
         when(queryService.getLatestRiskIndex(unknown))
                 .thenThrow(new ResourceNotFoundException("Building " + unknown + " has no risk index"));
 
-        mockMvc.perform(get("/api/v1/buildings/{buildingId}/risk-indexes/latest", unknown))
+        // A building of the token with no correlated event yet (a building outside the token would be 403).
+        mockMvc.perform(get("/api/v1/buildings/{buildingId}/risk-indexes/latest", unknown)
+                        .header("X-Building-Id", unknown.toString()))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.type").value("about:blank"))
@@ -101,8 +114,7 @@ class RiskIndexesControllerTest {
     @Test
     void returns404WhenTheRiskIndexDoesNotExist() throws Exception {
         UUID unknown = UUID.fromString("6d5c4b3a-2f1e-4d0c-9b8a-7f6e5d4c3b2a");
-        when(queryService.getAffectedZones(unknown))
-                .thenThrow(new ResourceNotFoundException("Risk index " + unknown + " does not exist"));
+        when(queryService.findBuildingOfRiskIndex(unknown)).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/v1/risk-indexes/{riskIndexId}/affected-zones", unknown))
                 .andExpect(status().isNotFound())

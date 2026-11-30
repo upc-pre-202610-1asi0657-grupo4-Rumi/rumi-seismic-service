@@ -1,5 +1,6 @@
 package com.rumi.seismiccorrelation.infrastructure.web;
 
+import com.rumi.seismiccorrelation.application.ResourceNotFoundException;
 import com.rumi.seismiccorrelation.application.RiskIndexQueryService;
 import com.rumi.seismiccorrelation.infrastructure.web.dto.AffectedZoneResponse;
 import com.rumi.seismiccorrelation.infrastructure.web.dto.RiskIndexResponse;
@@ -79,10 +80,12 @@ public class RiskIndexesController {
             )
     )
     public RiskIndexResponse getLatestRiskIndex(
+            @Parameter(hidden = true) @CurrentGatewayUser GatewayUser user,
             @Parameter(description = "Building whose risk index is queried", required = true,
                     example = OpenApiExamples.BUILDING_ID)
             @PathVariable UUID buildingId
     ) {
+        user.requireAdministratorOf(buildingId);
         return RiskIndexResponse.fromDomain(queryService.getLatestRiskIndex(buildingId));
     }
 
@@ -137,10 +140,16 @@ public class RiskIndexesController {
             )
     )
     public List<AffectedZoneResponse> getAffectedZones(
+            @Parameter(hidden = true) @CurrentGatewayUser GatewayUser user,
             @Parameter(description = "Risk index whose affected zones are listed", required = true,
                     example = OpenApiExamples.RISK_INDEX_ID)
             @PathVariable UUID riskIndexId
     ) {
+        // A risk index of another building answers 404, as if it did not exist.
+        UUID buildingId = queryService.findBuildingOfRiskIndex(riskIndexId)
+                .filter(user::isAdministratorOf)
+                .orElseThrow(() -> new ResourceNotFoundException("Risk index " + riskIndexId + " does not exist"));
+        user.requireAdministratorOf(buildingId);
         return queryService.getAffectedZones(riskIndexId).stream()
                 .map(AffectedZoneResponse::fromDomain)
                 .toList();

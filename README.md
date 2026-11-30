@@ -44,6 +44,23 @@ The state of the monolith before the decomposition is the tag
 Production endpoints implemented: 5. Risk index history (US27) and reports (US23) are planned for
 later sprints.
 
+### Access (T11)
+
+The API gateway validates the JWT (`/recent` and `/latest` for administrators and residents, the rest for
+administrators) and sets `X-User-Id`, `X-Role` and `X-Building-Id` (the buildings of the token). The service checks
+them again on every route (defence in depth), with the rules of T11, the same in every service:
+
+| Case | Answer |
+|---|---|
+| No `X-User-Id`, or a malformed identity (the request did not come through the gateway) | `401` |
+| The building of the path (`/buildings/{buildingId}/risk-indexes/latest`) is not in `X-Building-Id` | `403`, checked before reading the database: it does not tell whether the building exists |
+| A risk index (by its id, `affected-zones`) of a building that is not in the token | `404`, as if it did not exist |
+| A `RESIDENT` reading a risk index | `403`: the risk of a building is for its administrator |
+| A role other than `ADMINISTRATOR` or `RESIDENT` (also for the earthquakes) | `403` |
+
+The earthquakes reported by the IGP are public data, not data of a building: any administrator or resident reads
+them.
+
 Errors are RFC 7807 `ProblemDetail` (`application/problem+json`):
 
 ```json
