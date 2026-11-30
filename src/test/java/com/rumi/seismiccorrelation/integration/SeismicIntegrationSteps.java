@@ -90,6 +90,19 @@ public class SeismicIntegrationSteps {
     private ResponseEntity<RiskIndexResponse> riskIndexResponse;
     private ResponseEntity<List<AffectedZoneResponse>> affectedZonesResponse;
 
+    /** Every request carries the gateway headers of the administrator of the building (T11). */
+    @Before
+    public void callAsTheAdministratorOfTheBuilding() {
+        if (http.getRestTemplate().getInterceptors().isEmpty()) {
+            http.getRestTemplate().getInterceptors().add((request, body, execution) -> {
+                request.getHeaders().set("X-User-Id", "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f");
+                request.getHeaders().set("X-Role", "ADMINISTRATOR");
+                request.getHeaders().set("X-Building-Id", BUILDING_ID.toString());
+                return execution.execute(request, body);
+            });
+        }
+    }
+
     @Before
     public void clearDatabase() {
         jdbcTemplate.update("DELETE FROM affected_zone_reports");

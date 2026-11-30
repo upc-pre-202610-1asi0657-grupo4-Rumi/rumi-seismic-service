@@ -1,5 +1,6 @@
 package com.rumi.seismiccorrelation.infrastructure.web;
 
+import org.springframework.context.annotation.Import;
 import com.rumi.seismiccorrelation.application.InvalidQueryException;
 import com.rumi.seismiccorrelation.application.SeismicEventApplicationService;
 import com.rumi.seismiccorrelation.application.SeismicEventApplicationService.RecentSeismicEvents;
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(SeismicEventsController.class)
+@Import(AdministratorOfTheTestBuilding.class)
 class SeismicEventsControllerTest {
 
     static final SeismicEvent EVENT = new SeismicEvent(

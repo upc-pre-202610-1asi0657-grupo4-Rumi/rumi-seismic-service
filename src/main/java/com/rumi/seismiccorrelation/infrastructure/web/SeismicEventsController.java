@@ -68,9 +68,11 @@ public class SeismicEventsController {
             )
     )
     public RecentSeismicEventsResponse recentEvents(
+            @Parameter(hidden = true) @CurrentGatewayUser GatewayUser user,
             @Parameter(description = "How many events to return, from 1 to 50", example = "20")
             @RequestParam(defaultValue = "20") int limit
     ) {
+        user.requireBuildingRole();
         return RecentSeismicEventsResponse.fromApplication(applicationService.recentEvents(limit));
     }
 
@@ -108,7 +110,8 @@ public class SeismicEventsController {
                     )
             )
     )
-    public SeismicEventResponse getLatestEvent() {
+    public SeismicEventResponse getLatestEvent(@Parameter(hidden = true) @CurrentGatewayUser GatewayUser user) {
+        user.requireBuildingRole();
         return SeismicEventResponse.fromDomain(applicationService.getLatestEvent());
     }
 
@@ -153,6 +156,7 @@ public class SeismicEventsController {
             )
     )
     public List<SeismicEventResponse> listEvents(
+            @Parameter(hidden = true) @CurrentGatewayUser GatewayUser user,
             @Parameter(description = "Earliest occurrence time, inclusive (ISO-8601 instant, optional)",
                     example = "2026-10-01T00:00:00Z")
             @RequestParam(required = false) Instant from,
@@ -160,6 +164,7 @@ public class SeismicEventsController {
                     example = "2026-10-07T00:00:00Z")
             @RequestParam(required = false) Instant to
     ) {
+        user.requireBuildingRole();
         return applicationService.listEvents(from, to).stream()
                 .map(SeismicEventResponse::fromDomain)
                 .toList();
