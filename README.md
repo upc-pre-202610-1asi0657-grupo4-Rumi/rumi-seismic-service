@@ -324,6 +324,33 @@ The contract class is `com.rumi.seismiccorrelation.domain.event.SensorReadingRec
 service's own copy. The publisher (`rumi-monitoring-service`) keeps its own; a change must be
 applied on both sides.
 
+### `SeismicEventReported` (published, T10b)
+
+| Exchange | Routing key | Consumers |
+|---|---|---|
+| `rumi.seismic-correlation.events` (topic, durable) | `seismic-correlation.event.reported` | `rumi-notification-service` (latest earthquake for the platform SMS template) |
+
+Published by the IGP sync for each **new or revised** report, after storing it, and once at startup for the latest
+stored report (so a consumer that missed it gets it). Plain JSON, no Java type headers; `eventId` changes on every
+publication, so the consumer keeps the newest earthquake by `occurredAt` instead of deduplicating by id.
+
+```json
+{
+  "eventId": "1f0c3a2b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+  "igpCode": "2026-836",
+  "magnitude": 4.4,
+  "reference": "108 km al S de Tacna, Tacna - Tacna",
+  "latitude": -18.98,
+  "longitude": -70.31,
+  "depthKm": 32.0,
+  "occurredAt": "2026-11-28T02:55:34Z",
+  "reportedAt": "2026-11-28T02:57:00Z"
+}
+```
+
+Best effort, like `CorrelatedSeismicEventCreated` (Seismic has no outbox): if RabbitMQ is down the publication is
+logged and the sync goes on; the next report, or the next start, announces the latest earthquake again.
+
 ## API documentation
 
 - Swagger UI: <http://localhost:8083/swagger-ui.html>

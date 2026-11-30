@@ -1,5 +1,7 @@
 package com.rumi.seismiccorrelation.application;
 
+import com.rumi.seismiccorrelation.domain.event.SeismicEventReported;
+import com.rumi.seismiccorrelation.domain.event.SeismicEventReportedPublisher;
 import com.rumi.seismiccorrelation.domain.model.FeedSyncStatus;
 import com.rumi.seismiccorrelation.domain.model.SeismicEvent;
 import com.rumi.seismiccorrelation.domain.repository.FeedSyncStatusRepository;
@@ -29,7 +31,8 @@ import java.util.Optional;
  * </ul>
  * An event is correlated only if its magnitude reaches rumi.correlation.min-magnitude and it occurred within
  * rumi.correlation.retention (older events have no readings left in memory). Each run records its result in
- * the sync status of the feed.
+ * the sync status of the feed. Every new or revised event is announced (SeismicEventReported, T10b) after it is
+ * stored; a failed announcement never stops the sync.
  */
 @Service
 public class ReportedEventsSyncService {
@@ -40,6 +43,7 @@ public class ReportedEventsSyncService {
     private final SeismicEventRepository seismicEventRepository;
     private final FeedSyncStatusRepository syncStatusRepository;
     private final SeismicCorrelationApplicationService correlationApplicationService;
+    private final SeismicEventReportedPublisher reportedEvents;
     private final Clock clock;
     private final double minMagnitude;
     private final Duration retention;
@@ -49,6 +53,7 @@ public class ReportedEventsSyncService {
             SeismicEventRepository seismicEventRepository,
             FeedSyncStatusRepository syncStatusRepository,
             SeismicCorrelationApplicationService correlationApplicationService,
+            SeismicEventReportedPublisher reportedEvents,
             Clock clock,
             @Value("${rumi.correlation.min-magnitude:4.5}") double minMagnitude,
             @Value("${rumi.correlation.retention:30m}") Duration retention
@@ -57,6 +62,7 @@ public class ReportedEventsSyncService {
         this.seismicEventRepository = seismicEventRepository;
         this.syncStatusRepository = syncStatusRepository;
         this.correlationApplicationService = correlationApplicationService;
+        this.reportedEvents = reportedEvents;
         this.clock = clock;
         this.minMagnitude = minMagnitude;
         this.retention = retention;
@@ -99,6 +105,7 @@ public class ReportedEventsSyncService {
         } catch (DataIntegrityViolationException storedConcurrently) {
             return Outcome.UNCHANGED;
         }
+        announce(saved, now);
         if (!worthCorrelating(saved, now)) {
             return Outcome.STORED;
         }
@@ -110,8 +117,24 @@ public class ReportedEventsSyncService {
         if (!stored.isRevisedBy(reported)) {
             return Outcome.UNCHANGED;
         }
-        seismicEventRepository.save(stored.revisedWith(reported));
+        announce(seismicEventRepository.save(stored.revisedWith(reported)), clock.instant());
         return Outcome.REVISED;
+    }
+
+    /**
+     * Announces the latest stored earthquake again (at startup), for a consumer that missed it. Nothing when no
+     * event with an IGP code is stored.
+     */
+    public void announceLatest() {
+        seismicEventRepository.findLatest()
+                .filter(event -> event.getIgpCode().isPresent())
+                .ifPresent(event -> announce(event, clock.instant()));
+    }
+
+    private void announce(SeismicEvent event, Instant now) {
+        if (event.getIgpCode().isPresent()) {
+            reportedEvents.publish(SeismicEventReported.of(event, now));
+        }
     }
 
     private boolean worthCorrelating(SeismicEvent event, Instant now) {
