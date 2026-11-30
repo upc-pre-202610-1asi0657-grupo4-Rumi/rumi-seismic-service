@@ -1,5 +1,8 @@
 package com.rumi.seismiccorrelation.infrastructure.web;
 
+import static org.mockito.Mockito.times;
+import java.util.List;
+import java.time.Instant;
 import com.rumi.seismiccorrelation.application.RiskIndexQueryService;
 import com.rumi.seismiccorrelation.application.SeismicEventApplicationService;
 import org.junit.jupiter.api.Test;
@@ -66,6 +69,21 @@ class SeismicAuthorizationTest {
         mockMvc.perform(as("ADMINISTRATOR", get("/api/v1/risk-indexes/{id}/affected-zones", riskIndexId)))
                 .andExpect(status().isNotFound());
         verify(queryService, never()).getAffectedZones(any());
+    }
+
+    @Test
+    void aResidentReadsTheEarthquakeHistoryByPeriodLikeTheAdministrator() throws Exception {
+        Instant from = Instant.parse("2026-11-01T00:00:00Z");
+        Instant to = Instant.parse("2026-11-30T23:59:59Z");
+        when(seismicEvents.listEvents(from, to)).thenReturn(List.of());
+
+        for (String role : List.of("RESIDENT", "ADMINISTRATOR")) {
+            mockMvc.perform(as(role, get("/api/v1/seismic-events").param("from", from.toString())
+                            .param("to", to.toString())))
+                    .andExpect(status().isOk());
+        }
+        mockMvc.perform(as("PLATFORM_SUPPORT", get("/api/v1/seismic-events"))).andExpect(status().isForbidden());
+        verify(seismicEvents, times(2)).listEvents(from, to);
     }
 
     @Test
