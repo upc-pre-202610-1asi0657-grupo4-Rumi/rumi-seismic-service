@@ -9,6 +9,9 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    # Explicit timeout: a broker that is down fails a connection attempt in 3 s instead of the 60 s of Spring, so
+    # the outbox relay (or the publisher) backs off at once and nothing waits for it.
+    connection-timeout: 3s
   # This service owns seismiceventsdb (PostgreSQL).
   datasource:
     url: ${SEISMIC_DB_URL:jdbc:postgresql://localhost:5432/seismiceventsdb}
