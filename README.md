@@ -46,8 +46,8 @@ later sprints.
 
 ### Access (T11)
 
-The API gateway validates the JWT (`/recent` and `/latest` for administrators and residents, the rest for
-administrators) and sets `X-User-Id`, `X-Role` and `X-Building-Id` (the buildings of the token). The service checks
+The API gateway validates the JWT (`/recent`, `/latest` and the history `GET /api/v1/seismic-events?from&to` for
+administrators and residents, the rest for administrators) and sets `X-User-Id`, `X-Role` and `X-Building-Id` (the buildings of the token). The service checks
 them again on every route (defence in depth), with the rules of T11, the same in every service:
 
 | Case | Answer |
