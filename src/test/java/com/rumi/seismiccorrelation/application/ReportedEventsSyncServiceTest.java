@@ -220,6 +220,16 @@ class ReportedEventsSyncServiceTest {
                 .isEqualTo(new FeedSyncStatus("IGP-CENSIS", NOW, NOW, 0, null));
     }
 
+    @Test
+    void theStoredInstantsHaveNoFractionOfASecond() {
+        service = new ReportedEventsSyncService(source(), events, statuses, correlation, announced::add,
+                Clock.fixed(NOW.plusNanos(122_094_500), ZoneOffset.UTC), 4.5, RETENTION);
+
+        service.sync();
+
+        assertThat(statuses.find("IGP-CENSIS").orElseThrow().lastSuccessAt()).isEqualTo(NOW);
+    }
+
     private ReportedEventsSyncService service(double minMagnitude) {
         return new ReportedEventsSyncService(source(), events, statuses, correlation, announced::add,
                 Clock.fixed(NOW, ZoneOffset.UTC), minMagnitude, RETENTION);
