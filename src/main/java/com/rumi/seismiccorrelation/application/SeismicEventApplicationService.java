@@ -1,51 +1,67 @@
 package com.rumi.seismiccorrelation.application;
 
+import com.rumi.seismiccorrelation.domain.model.FeedSyncStatus;
 import com.rumi.seismiccorrelation.domain.model.SeismicEvent;
+import com.rumi.seismiccorrelation.domain.repository.FeedSyncStatusRepository;
 import com.rumi.seismiccorrelation.domain.repository.SeismicEventRepository;
-import com.rumi.seismiccorrelation.infrastructure.external.igp.IgpFeedClient;
-import com.rumi.seismiccorrelation.infrastructure.external.igp.IgpFeedOperation;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataIntegrityViolationException;
+import com.rumi.seismiccorrelation.domain.service.ReportedEventsSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 
+/**
+ * Seismic events for the API (US13). Every read comes from the database: the IGP is only read by
+ * ReportedEventsSyncService, so the dashboards keep working while it is down (QA-05).
+ */
 @Service
 public class SeismicEventApplicationService {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SeismicEventApplicationService.class);
+    public static final int MAX_RECENT_LIMIT = 50;
 
-    private final IgpFeedClient igpFeedClient;
-    private final IgpFeedOperation igpFeedOperation;
     private final SeismicEventRepository seismicEventRepository;
-    private final SeismicCorrelationApplicationService correlationApplicationService;
+    private final FeedSyncStatusRepository syncStatusRepository;
+    private final String feed;
+    private final Clock clock;
+    private final Duration staleAfter;
 
     public SeismicEventApplicationService(
-            IgpFeedClient igpFeedClient,
-            IgpFeedOperation igpFeedOperation,
             SeismicEventRepository seismicEventRepository,
-            SeismicCorrelationApplicationService correlationApplicationService
+            FeedSyncStatusRepository syncStatusRepository,
+            ReportedEventsSource source,
+            Clock clock,
+            @Value("${rumi.igp.stale-after:3m}") Duration staleAfter
     ) {
-        this.igpFeedClient = igpFeedClient;
-        this.igpFeedOperation = igpFeedOperation;
         this.seismicEventRepository = seismicEventRepository;
-        this.correlationApplicationService = correlationApplicationService;
+        this.syncStatusRepository = syncStatusRepository;
+        this.feed = source.feed();
+        this.clock = clock;
+        this.staleAfter = staleAfter;
+    }
+
+    /** The stored event that occurred last; fails when nothing has been stored yet. */
+    public SeismicEvent getLatestEvent() {
+        return seismicEventRepository.findLatest().orElseThrow(SeismicFeedUnavailableException::new);
     }
 
     /**
-     * US13: latest event reported by the IGP, stored (and correlated) if it is new. When the IGP gives no event
-     * (it failed or its circuit is open), the latest stored event is returned instead.
+     * The limit stored events that occurred last, with the time of the last successful synchronization with
+     * the IGP. stale is true when the IGP was never read or not read within rumi.igp.stale-after.
      */
-    public SeismicEvent getLatestEvent() {
-        Optional<SeismicEvent> fromIgp = igpFeedClient.fetchLatestEvent(igpFeedOperation);
-        if (fromIgp.isPresent()) {
-            return storeIfNew(fromIgp.get());
+    public RecentSeismicEvents recentEvents(int limit) {
+        if (limit < 1 || limit > MAX_RECENT_LIMIT) {
+            throw new InvalidQueryException("limit must be between 1 and " + MAX_RECENT_LIMIT);
         }
-        LOGGER.warn("No event from the IGP feed, falling back to the latest stored event");
-        return seismicEventRepository.findLatest().orElseThrow(SeismicFeedUnavailableException::new);
+        FeedSyncStatus status = syncStatusRepository.find(feed).orElse(FeedSyncStatus.never(feed));
+        return new RecentSeismicEvents(
+                feed,
+                status.lastSuccessAt(),
+                status.isStale(clock.instant(), staleAfter),
+                seismicEventRepository.findRecent(limit)
+        );
     }
 
     /** US13: stored events, newest first, optionally between from and to (both inclusive). */
@@ -56,18 +72,6 @@ public class SeismicEventApplicationService {
         return seismicEventRepository.findOccurredBetween(from, to);
     }
 
-    private SeismicEvent storeIfNew(SeismicEvent event) {
-        Optional<SeismicEvent> stored = seismicEventRepository.findSameOccurrence(event);
-        if (stored.isPresent()) {
-            return stored.get();
-        }
-        SeismicEvent saved;
-        try {
-            saved = seismicEventRepository.save(event);
-        } catch (DataIntegrityViolationException storedConcurrently) {
-            return seismicEventRepository.findSameOccurrence(event).orElseThrow(() -> storedConcurrently);
-        }
-        correlationApplicationService.processOfficialEvent(saved);
-        return saved;
+    public record RecentSeismicEvents(String feed, Instant lastSyncAt, boolean stale, List<SeismicEvent> events) {
     }
 }

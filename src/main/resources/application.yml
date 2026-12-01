@@ -9,6 +9,9 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    # Explicit timeout: a broker that is down fails a connection attempt in 3 s instead of the 60 s of Spring, so
+    # the outbox relay (or the publisher) backs off at once and nothing waits for it.
+    connection-timeout: 3s
   # This service owns seismiceventsdb (PostgreSQL).
   datasource:
     url: ${SEISMIC_DB_URL:jdbc:postgresql://localhost:5432/seismiceventsdb}
@@ -21,24 +24,45 @@ spring:
       ddl-auto: update
 
 rumi:
+  # Earthquakes reported by the IGP (README, "Integración con el IGP (ArcGIS)").
   igp:
-    # Must return the JSON shape of IgpSeismicEventResponse (see README).
-    latest-event-url: ${IGP_LATEST_EVENT_URL:http://localhost:8099/igp/latest-event}
-    timeout: 5s
+    # fake (default: a saved real answer, no internet) or arcgis (the public ArcGIS service of the IGP).
+    provider: ${IGP_PROVIDER:fake}
+    reported-events-url: ${IGP_REPORTED_EVENTS_URL:https://ide.igp.gob.pe/arcgis/rest/services/monitoreocensis/SismosReportados/MapServer/0/query}
+    max-records: 20
+    user-agent: ${IGP_USER_AGENT:Rumi-Seismic/1.0 (academic project)}
+    connect-timeout: 3s
+    read-timeout: 5s
+    polling:
+      enabled: ${IGP_POLLING_ENABLED:true}
+    poll-interval: ${IGP_POLL_INTERVAL:60s}
+    initial-delay: 5s
+    # GET /seismic-events/recent answers stale=true when the IGP was not read successfully for this long.
+    stale-after: ${IGP_STALE_AFTER:3m}
+    fake:
+      # true makes the fake IGP fail like an unavailable IGP.
+      fail: ${IGP_FAKE_FAIL:false}
   correlation:
     # A reading belongs to an event when it is recorded within this time after the event.
     window: 5m
     # How long received readings are kept in memory to be correlated.
     retention: 30m
-    max-readings-per-building: 10000
+    # Readings kept per building: retention (30 min) x peak rate (40 readings/s) = 72 000, plus margin, so an
+    # IGP report that arrives late still finds every reading of its 5-minute window (a window alone is 12 000).
+    # Memory: ~12 MB per building at the peak rate; ~120 MB with 10 buildings, ~600 MB with 50, ~2.4 GB with 200.
+    # In an earthquake every building reaches the peak at the same time. Beyond ~50 buildings, query the
+    # correlation window in TimescaleDB instead of keeping it in memory.
+    max-readings-per-building: 80000
     # Vibration that maps to a structural response of 1 (the maximum).
     vibration-reference: 1.0
+    # Smallest IGP magnitude correlated with the readings; a weaker event is only stored. Lower it for a demo.
+    min-magnitude: ${CORRELATION_MIN_MAGNITUDE:4.5}
   risk:
     # rule-based (rule-based-v1) or ai (ai-placeholder-v1)
     strategy: rule-based
 
-# IGP feed protection (QA-05): a call taking more than 5 s fails; with 50% of the calls of the
-# sliding window failing the circuit opens and the IGP is not called for 60 s.
+# IGP protection (QA-05): a call taking more than 5 s fails; with 50% of the calls of the sliding window
+# failing the circuit opens and the IGP is not called for 60 s (about one skipped poll).
 resilience4j:
   circuitbreaker:
     instances:

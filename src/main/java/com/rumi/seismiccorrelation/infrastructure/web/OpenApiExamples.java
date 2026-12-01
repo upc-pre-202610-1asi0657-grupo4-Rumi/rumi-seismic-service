@@ -12,11 +12,64 @@ public final class OpenApiExamples {
 
     public static final String SEISMIC_EVENT = """
             {
-              "id": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
-              "occurredAt": "2026-10-06T15:29:41Z",
-              "magnitude": { "value": 5.8, "scale": "Mw" },
-              "epicenter": { "latitude": -12.05, "longitude": -77.12, "description": "Callao, 35 km SW" },
+              "id": "3d4e5f60-7182-4a93-b4c5-d6e7f8a9b0c1",
+              "igpCode": "2026-836",
+              "reportNumber": 836,
+              "occurredAt": "2026-11-28T02:55:34Z",
+              "magnitude": { "value": 4.4, "scale": "M" },
+              "epicenter": { "latitude": -18.95, "longitude": -70.52,
+                             "description": "108 km al S de Tacna, Tacna - Tacna" },
+              "depthKm": 68.0,
+              "depthClass": "Intermedio",
+              "intensity": "II-III Tacna",
+              "region": "OCEANO",
               "source": "IGP"
+            }""";
+
+    public static final String RECENT_SEISMIC_EVENTS = """
+            {
+              "feed": "IGP-CENSIS",
+              "lastSyncAt": "2026-11-28T17:46:10Z",
+              "stale": false,
+              "events": [
+                {
+                  "id": "4e5f6071-8293-4ba4-85d6-e7f8a9b0c1d2",
+                  "igpCode": "2026-838",
+                  "reportNumber": 838,
+                  "occurredAt": "2026-11-28T17:45:44Z",
+                  "magnitude": { "value": 4.5, "scale": "M" },
+                  "epicenter": { "latitude": -7.28, "longitude": -81.01,
+                                 "description": "128 km al O de Pimentel, Chiclayo - Lambayeque" },
+                  "depthKm": 24.0,
+                  "depthClass": "Superficial",
+                  "intensity": "III Pimentel",
+                  "region": "OCEANO",
+                  "source": "IGP"
+                },
+                {
+                  "id": "3d4e5f60-7182-4a93-b4c5-d6e7f8a9b0c1",
+                  "igpCode": "2026-836",
+                  "reportNumber": 836,
+                  "occurredAt": "2026-11-28T02:55:34Z",
+                  "magnitude": { "value": 4.4, "scale": "M" },
+                  "epicenter": { "latitude": -18.95, "longitude": -70.52,
+                                 "description": "108 km al S de Tacna, Tacna - Tacna" },
+                  "depthKm": 68.0,
+                  "depthClass": "Intermedio",
+                  "intensity": "II-III Tacna",
+                  "region": "OCEANO",
+                  "source": "IGP"
+                }
+              ]
+            }""";
+
+    public static final String ERROR_LIMIT_OUT_OF_RANGE = """
+            {
+              "type": "about:blank",
+              "title": "Bad Request",
+              "status": 400,
+              "detail": "limit must be between 1 and 50",
+              "instance": "/api/v1/seismic-events/recent"
             }""";
 
     public static final String ERROR_IGP_UNAVAILABLE = """
@@ -24,24 +77,37 @@ public final class OpenApiExamples {
               "type": "about:blank",
               "title": "Service Unavailable",
               "status": 503,
-              "detail": "The IGP feed is unavailable and no seismic event is stored yet",
+              "detail": "No seismic event reported by the IGP is stored yet",
               "instance": "/api/v1/seismic-events/latest"
             }""";
 
     public static final String SEISMIC_EVENTS = """
             [
               {
-                "id": "1b2c3d4e-5f60-4718-8293-a4b5c6d7e8f9",
-                "occurredAt": "2026-10-06T15:29:41Z",
-                "magnitude": { "value": 5.8, "scale": "Mw" },
-                "epicenter": { "latitude": -12.05, "longitude": -77.12, "description": "Callao, 35 km SW" },
+                "id": "3d4e5f60-7182-4a93-b4c5-d6e7f8a9b0c1",
+                "igpCode": "2026-836",
+                "reportNumber": 836,
+                "occurredAt": "2026-11-28T02:55:34Z",
+                "magnitude": { "value": 4.4, "scale": "M" },
+                "epicenter": { "latitude": -18.95, "longitude": -70.52,
+                               "description": "108 km al S de Tacna, Tacna - Tacna" },
+                "depthKm": 68.0,
+                "depthClass": "Intermedio",
+                "intensity": "II-III Tacna",
+                "region": "OCEANO",
                 "source": "IGP"
               },
               {
                 "id": "2c3d4e5f-6071-4829-93a4-b5c6d7e8f9a0",
+                "igpCode": null,
+                "reportNumber": null,
                 "occurredAt": "2026-10-03T22:10:05Z",
                 "magnitude": { "value": 4.2, "scale": "ML" },
                 "epicenter": { "latitude": -14.07, "longitude": -75.73, "description": "Ica, 20 km W" },
+                "depthKm": null,
+                "depthClass": null,
+                "intensity": null,
+                "region": null,
                 "source": "IGP"
               }
             ]""";
