@@ -69,7 +69,7 @@ public class ReportedEventsSyncService {
     }
 
     public SyncResult sync() {
-        Instant now = clock.instant();
+        Instant now = Timestamps.now(clock);
         FeedSyncStatus status = syncStatusRepository.find(source.feed()).orElse(FeedSyncStatus.never(source.feed()));
         List<SeismicEvent> reported;
         try {
@@ -117,7 +117,7 @@ public class ReportedEventsSyncService {
         if (!stored.isRevisedBy(reported)) {
             return Outcome.UNCHANGED;
         }
-        announce(seismicEventRepository.save(stored.revisedWith(reported)), clock.instant());
+        announce(seismicEventRepository.save(stored.revisedWith(reported)), Timestamps.now(clock));
         return Outcome.REVISED;
     }
 
@@ -128,7 +128,7 @@ public class ReportedEventsSyncService {
     public void announceLatest() {
         seismicEventRepository.findLatest()
                 .filter(event -> event.getIgpCode().isPresent())
-                .ifPresent(event -> announce(event, clock.instant()));
+                .ifPresent(event -> announce(event, Timestamps.now(clock)));
     }
 
     private void announce(SeismicEvent event, Instant now) {
