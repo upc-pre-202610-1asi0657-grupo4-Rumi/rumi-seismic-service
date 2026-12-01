@@ -110,7 +110,7 @@ public class SeismicCorrelationApplicationService {
         if (readings.isEmpty()) {
             return Optional.empty();
         }
-        Instant now = clock.instant();
+        Instant now = Timestamps.now(clock);
         CorrelatedSeismicEvent correlation = correlationService.correlate(seismicEvent, buildingId, now);
         correlation.analyze(calculateRiskIndex(readings, now));
         CorrelatedSeismicEvent saved = correlatedEventRepository.save(correlation);
